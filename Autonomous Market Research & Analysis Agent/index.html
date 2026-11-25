@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Autonomous Market Research Agent</title>
+  <meta name="description" content="RAG + multi-agent research + live web intelligence + executive reports">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (e) {}
+      var prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+      document.documentElement.setAttribute("data-theme", saved || (prefersLight ? "light" : "dark"));
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.500 5.600 12 3z"/></symbol>
+    <symbol id="i-report" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.800A9 9 0 1 1 11.200 3a7 7 0 0 0 9.800 9.800z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v5M12 18h.01"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1"/><path d="M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.900 5.100L19 10l-5.100 1.900L12 17l-1.900-5.100L5 10l5.100-1.900zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.500-4M4 5v4h4M4 13a8 8 0 0 0 14.500 4M20 19v-4h-4"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg class="ico"><use href="#i-spark"/></svg></div>
+      <div>
+        <div class="brand-name">Market Agent</div>
+        <div class="brand-sub">Research &amp; Analysis</div>
+      </div>
+      <button class="icon-btn only-mobile" id="closeMenu" aria-label="Close menu"><svg class="ico"><use href="#i-x"/></svg></button>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      <button class="nav-item active" data-view="overview"><svg class="ico"><use href="#i-home"/></svg><span>Overview</span></button>
+      <button class="nav-item" data-view="knowledge"><svg class="ico"><use href="#i-db"/></svg><span>Knowledge Base</span><em class="nav-count" id="navDocCount">0</em></button>
+      <button class="nav-item" data-view="ask"><svg class="ico"><use href="#i-chat"/></svg><span>Ask Documents</span></button>
+      <button class="nav-item" data-view="research"><svg class="ico"><use href="#i-globe"/></svg><span>Web Research</span></button>
+      <button class="nav-item" data-view="report"><svg class="ico"><use href="#i-report"/></svg><span>Executive Report</span></button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="status-card">
+        <div class="status-row">
+          <span class="dot" id="sideDot"></span>
+          <strong id="sideStatus">Checking Ollama…</strong>
+        </div>
+        <div class="muted small" id="sideMeta">Connecting to local models</div>
+      </div>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <svg class="ico" id="themeIcon"><use href="#i-sun"/></svg><span id="themeLabel">Light mode</span>
+      </button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="openMenu" aria-label="Open menu"><svg class="ico"><use href="#i-menu"/></svg></button>
+      <div class="page-title">
+        <h1 id="pageTitle">Overview</h1>
+        <p id="pageSub">Your local, private market-intelligence workspace.</p>
+      </div>
+      <div class="topbar-right">
+        <button class="pill" id="healthPill" title="Click to refresh status"><span class="dot" id="pillDot"></span><span id="pillText">Checking…</span><svg class="ico sm"><use href="#i-refresh"/></svg></button>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ===== OVERVIEW ===== -->
+      <section class="view active" id="view-overview">
+        <div class="hero-card">
+          <div>
+            <span class="eyebrow">AI MARKET INTELLIGENCE</span>
+            <h2>From raw documents to an evidence-backed executive report.</h2>
+            <p>Index your own files, question them with grounded RAG, enrich with live web sources, and let three cooperating agents write the final brief — all running on your machine.</p>
+            <div class="btn-row">
+              <button class="btn primary" data-goto="knowledge"><svg class="ico"><use href="#i-upload"/></svg>Upload a document</button>
+              <button class="btn ghost" data-goto="report"><svg class="ico"><use href="#i-report"/></svg>Generate a report</button>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><span class="stat-label">Documents</span><strong class="stat-value" id="statDocs">0</strong><span class="stat-hint">indexed files</span></div>
+          <div class="stat"><span class="stat-label">Chunks</span><strong class="stat-value" id="statChunks">0</strong><span class="stat-hint">embedded passages</span></div>
+          <div class="stat"><span class="stat-label">Ollama</span><strong class="stat-value" id="statOllama">—</strong><span class="stat-hint" id="statOllamaHint">status</span></div>
+          <div class="stat"><span class="stat-label">Retrieval</span><strong class="stat-value">Top-3</strong><span class="stat-hint">cosine similarity</span></div>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head"><h3>How it works</h3></div>
+            <ol class="flow">
+              <li><span class="flow-n">1</span><div><strong>Ingest</strong><p>PDF, DOCX, TXT and MD are cleaned, chunked with overlap and embedded.</p></div></li>
+              <li><span class="flow-n">2</span><div><strong>Retrieve &amp; answer</strong><p>Top-3 semantic matches feed a grounded prompt, then a grounding check scores the answer.</p></div></li>
+              <li><span class="flow-n">3</span><div><strong>Research the web</strong><p>Live search results are validated over HTTP so dead links are flagged.</p></div></li>
+              <li><span class="flow-n">4</span><div><strong>Report</strong><p>Document, Research and Report agents combine everything with citations.</p></div></li>
+            </ol>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>System readiness</h3></div>
+            <ul class="checks" id="readiness"><li class="muted">Checking…</li></ul>
+            <div class="hint-box" id="offlineHint" hidden>
+              Ollama looks offline. Start it with <code>ollama serve</code>, then pull the models:
+              <code>ollama pull llama3.2:3b</code> and <code>ollama pull nomic-embed-text</code>.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== KNOWLEDGE ===== -->
+      <section class="view" id="view-knowledge">
+        <div class="grid two wide-left">
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Document ingestion</h3><p class="muted">Cleaned, chunked, embedded with Ollama and stored in the local vector database.</p></div>
+            </div>
+            <label class="dropzone" id="dropzone" for="fileInput">
+              <svg class="ico xl"><use href="#i-upload"/></svg>
+              <strong>Drag &amp; drop files here</strong>
+              <span class="muted">or click to browse · PDF, DOCX, TXT, MD · up to 25 MB</span>
+              <input id="fileInput" type="file" accept=".pdf,.docx,.txt,.md" multiple hidden>
+            </label>
+            <ul class="queue" id="uploadQueue"></ul>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Indexed documents</h3><p class="muted" id="kbSummary">Loading…</p></div>
+            </div>
+            <div id="docList" class="doc-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ASK ===== -->
+      <section class="view" id="view-ask">
+        <div class="chat card">
+          <div class="chat-scroll" id="chatScroll">
+            <div class="chat-empty" id="chatEmpty">
+              <div class="brand-mark lg"><svg class="ico"><use href="#i-chat"/></svg></div>
+              <h3>Ask anything about your documents</h3>
+              <p class="muted">Answers are generated only from the top-3 retrieved passages, with a grounding score and full source traceability.</p>
+              <div class="chips" id="suggestChips">
+                <button class="chip">Summarize the key points of the document</button>
+                <button class="chip">What risks are mentioned?</button>
+                <button class="chip">Who are the main competitors?</button>
+                <button class="chip">What opportunities does the document highlight?</button>
+              </div>
+            </div>
+          </div>
+          <div class="composer">
+            <textarea id="question" rows="1" placeholder="Ask a question about your indexed documents…  (Enter to send, Shift+Enter for a new line)"></textarea>
+            <button class="btn primary send" id="askBtn"><svg class="ico"><use href="#i-send"/></svg><span>Ask</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== RESEARCH ===== -->
+      <section class="view" id="view-research">
+        <div class="card">
+          <div class="card-head">
+            <div><h3>Live web research</h3><p class="muted">Searches the web, then validates every URL so you can trust the citations.</p></div>
+          </div>
+          <div class="input-row">
+            <input id="researchTopic" placeholder="e.g. AI cybersecurity market" autocomplete="off">
+            <button class="btn primary" id="researchBtn"><svg class="ico"><use href="#i-globe"/></svg>Research</button>
+          </div>
+        </div>
+        <div id="researchSummary" class="summary-bar" hidden></div>
+        <div id="webResults" class="results"></div>
+      </section>
+
+      <!-- ===== REPORT ===== -->
+      <section class="view" id="view-report">
+        <div class="card">
+          <div class="card-head">
+            <div><h3>Executive report</h3><p class="muted">Document Agent → Research Agent → Report Agent. Findings are cited as [DOCUMENT SOURCE n] and [WEB SOURCE n].</p></div>
+          </div>
+          <div class="input-row">
+            <input id="reportTopic" placeholder="e.g. AI cybersecurity market" autocomplete="off">
+            <button class="btn primary" id="reportBtn"><svg class="ico"><use href="#i-spark"/></svg>Generate report</button>
+          </div>
+          <ol class="pipeline" id="pipeline" hidden>
+            <li data-step="0"><span class="pl-dot"></span><div><strong>Document Agent</strong><small>Retrieving &amp; answering from your files</small></div></li>
+            <li data-step="1"><span class="pl-dot"></span><div><strong>Research Agent</strong><small>Searching &amp; validating web sources</small></div></li>
+            <li data-step="2"><span class="pl-dot"></span><div><strong>Report Agent</strong><small>Writing the executive brief</small></div></li>
+          </ol>
+        </div>
+
+        <div id="evidence" class="grid two" hidden></div>
+
+        <article class="card report-card" id="reportCard" hidden>
+          <div class="report-bar">
+            <div><span class="eyebrow">EXECUTIVE REPORT</span><h3 id="reportHeading"></h3></div>
+            <div class="btn-row">
+              <button class="btn ghost sm" id="copyReport"><svg class="ico"><use href="#i-copy"/></svg>Copy</button>
+              <button class="btn ghost sm" id="downloadReport"><svg class="ico"><use href="#i-download"/></svg>Download .md</button>
+              <button class="btn ghost sm" id="printReport"><svg class="ico"><use href="#i-print"/></svg>Print / PDF</button>
+            </div>
+          </div>
+          <div class="prose" id="reportOut"></div>
+        </article>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
