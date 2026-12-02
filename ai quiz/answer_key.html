@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Answer Key · {{ record.source_filename }}{% endblock %}
+{% block content %}
+  <span class="eyebrow">Answer Key</span>
+  <h1>{{ record.source_filename }}</h1>
+  <p class="lede">{{ questions|length }} questions &middot; correct answers marked in green.</p>
+
+  <div style="display:flex; gap:10px; margin-bottom:24px;">
+    <a class="btn btn-gold" href="{{ url_for('download_answer_key', bank_id=record.id) }}">Download as .txt →</a>
+    <a class="btn btn-outline" href="{{ url_for('view_bank', bank_id=record.id) }}">Back to question bank</a>
+  </div>
+
+  <div class="qlist">
+    {% for q in questions %}
+      <div class="qitem">
+        <div style="flex:1;">
+          <span class="qtype">{{ 'Multiple-select' if q.type == 'multiple' else 'Single-choice' }}</span>
+          <h3><span class="qnum">{{ loop.index }}.</span>{{ q.question }}</h3>
+          <ol type="A" class="qoptions">
+            {% for opt in q.options %}
+              <li class="{{ 'correct' if loop.index0 in q.correct else '' }}">
+                {{ opt }}{% if loop.index0 in q.correct %} ✓{% endif %}
+              </li>
+            {% endfor %}
+          </ol>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Result · Certify{% endblock %}
+{% block content %}
+  <span class="eyebrow">Candidate: {{ candidate.name }}</span>
+  <h1>Attempt {{ attempt.attempt_number }} result</h1>
+
+  <div class="result-hero">
+    <span class="result-badge {{ 'badge-pass' if attempt.outcome == 'PASS' else ('badge-fail' if attempt.outcome == 'FAILED' else 'badge-retry') }}">
+      {{ attempt.outcome }}
+    </span>
+    <div class="score-big">{{ attempt.percentage }}%</div>
+    <p class="lede" style="margin:0 auto;">{{ attempt.score }} / {{ attempt.max_score }} points</p>
+
+    {% if attempt.outcome == 'PASS' %}
+      <p>Certified — no further attempts required.</p>
+    {% elif attempt.outcome == 'FAILED' %}
+      <p>All {{ max_attempts }} attempts have been used. This candidate does not meet the passing standard.</p>
+    {% elif can_retry %}
+      <p>Score did not meet the passing threshold. A retest is available.</p>
+      <a class="btn btn-gold" href="{{ url_for('start_exam', candidate_id=candidate.id) }}">Start attempt {{ attempt.attempt_number + 1 }} →</a>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Attempt history</h3>
+    <table class="attempt-table">
+      <thead>
+        <tr><th>Attempt</th><th>Score</th><th>Percentage</th><th>Outcome</th></tr>
+      </thead>
+      <tbody>
+        {% for a in all_attempts %}
+          <tr>
+            <td>{{ a.attempt_number }}</td>
+            <td>{{ a.score }} / {{ a.max_score }}</td>
+            <td>{{ a.percentage }}%</td>
+            <td><span class="status-pill status-{{ a.outcome }}">{{ a.outcome }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <a class="btn btn-outline" href="{{ url_for('reports') }}">View full reports →</a>
+{% endblock %}

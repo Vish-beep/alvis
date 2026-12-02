@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Upload Document · Certify{% endblock %}
+{% block content %}
+  <span class="eyebrow">Step 1</span>
+  <h1>Upload a training document</h1>
+  <p class="lede">PDF, Word (.docx), or plain text. Certify extracts the content and generates a 25–75 question bank of single-choice and multiple-select questions.</p>
+
+  <form method="POST" enctype="multipart/form-data" class="card">
+    <div class="form-field">
+      <label for="document">Document file</label>
+      <div class="dropzone">
+        <input type="file" name="document" id="document" accept=".pdf,.docx,.doc,.txt" required>
+        <small>Accepted formats: PDF · DOCX · TXT — up to 500MB</small>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-gold">Generate question bank →</button>
+  </form>
+{% endblock %}

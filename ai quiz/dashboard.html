@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Reports · Certify{% endblock %}
+{% block content %}
+  <span class="eyebrow">Tracking</span>
+  <h1>Candidate performance reports</h1>
+  <p class="lede">Every attempt, score, and outcome across all candidates and question banks.</p>
+
+  {% if candidates %}
+    <table class="dash-table">
+      <thead>
+        <tr>
+          <th>Candidate</th>
+          <th>Attempts</th>
+          <th>Latest score</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in candidates %}
+          <tr>
+            <td>
+              <strong>{{ c.name }}</strong><br>
+              <span style="color:#7C8A75; font-size:12px;">{{ c.email or '—' }}</span>
+            </td>
+            <td>{{ c.attempts_taken }} / 3</td>
+            <td>
+              {% if c.attempts %}
+                {{ c.attempts[-1].percentage }}%
+              {% else %}
+                —
+              {% endif %}
+            </td>
+            <td><span class="status-pill status-{{ c.latest_outcome.replace(' ', '_') }}">{{ c.latest_outcome }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="empty card">
+      <h2>No candidates yet</h2>
+      <p>Register a candidate against a question bank to see results here.</p>
+    </div>
+  {% endif %}
+{% endblock %}

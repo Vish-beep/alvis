@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Question Banks · Certify{% endblock %}
+{% block content %}
+  <span class="eyebrow">Document → Assessment Pipeline</span>
+  <h1>Turn training material into certification exams</h1>
+  <p class="lede">Upload a manual, handbook, or policy document. Certify reads it, builds a question bank, and runs a scored, retry-aware exam for every candidate.</p>
+  <a class="btn btn-gold" href="{{ url_for('upload') }}">Upload a document →</a>
+
+  {% if banks %}
+    <div class="bank-list">
+      {% for b in banks %}
+        <div class="card card-row">
+          <div>
+            <h3>{{ b.source_filename }}</h3>
+            <div class="bank-meta">
+              {{ b.num_questions }} questions
+              <span class="tag {{ 'tag-ai' if b.engine == 'ai' else 'tag-heuristic' }}">
+                {{ 'AI generated' if b.engine == 'ai' else 'Heuristic engine' }}
+              </span>
+              &middot; created {{ b.created_at.split('T')[0] }}
+            </div>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <a class="btn btn-outline" href="{{ url_for('view_bank', bank_id=b.id) }}">View bank</a>
+            <a class="btn btn-primary" href="{{ url_for('register', bank_id=b.id) }}">Register candidate</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty card">
+      <h2>No question banks yet</h2>
+      <p>Upload your first training document to generate one automatically.</p>
+    </div>
+  {% endif %}
+{% endblock %}
